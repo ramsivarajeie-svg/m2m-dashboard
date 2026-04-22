@@ -1,22 +1,71 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>M2M Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M2M Control Dashboard</title>
     <style>
-        body { font-family: sans-serif; text-align: center; background: #f4f4f4; }
-        .card { background: white; padding: 20px; margin: 20px auto; width: 300px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #eef2f3; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: inline-block; min-width: 300px; }
+        h1 { color: #333; }
+        .status-box { margin: 20px 0; padding: 15px; border-radius: 8px; background: #f9f9f9; border: 1px solid #ddd; }
+        #ledStatus { font-weight: bold; color: #007bff; }
+        button { background-color: #007bff; color: white; border: none; padding: 12px 24px; font-size: 18px; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+        button:active { transform: scale(0.98); }
     </style>
 </head>
 <body>
-    <h1>M2M Control Center</h1>
-    <div class="card">
-        <h3>LED Control</h3>
-        <button id="ledBtn">Turn ON</button>
+
+    <div class="container">
+        <h1>M2M Controller</h1>
+        
+        <div class="status-box">
+            <p>Current Device State: <span id="ledStatus">LOADING...</span></p>
+        </div>
+
+        <button id="toggleBtn">TOGGLE DEVICE</button>
     </div>
-    <div class="card">
-        <h3>Sensor Reading</h3>
-        <p id="sensorVal">00.00</p>
-    </div>
+
+    <script type="module">
+        // Import the functions you need from the SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // YOUR SPECIFIC CONFIGURATION (The Address)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDdr5I5mG8ezTHkXIXF0ejpwTB7NzKKw34",
+            authDomain: "m2m-project-128dc.firebaseapp.com",
+            databaseURL: "https://m2m-project-128dc-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "m2m-project-128dc",
+            storageBucket: "m2m-project-128dc.firebasestorage.app",
+            messagingSenderId: "310420446462",
+            appId: "1:310420446462:web:3ed9725ab4a9161bd819af"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Reference to our data point in the cloud
+        const ledRef = ref(db, 'device/led');
+
+        let currentStatus = false; // Local variable to track state
+
+        // 1. LISTEN: This runs automatically whenever data changes in the Cloud
+        onValue(ledRef, (snapshot) => {
+            const data = snapshot.val();
+            currentStatus = data;
+            document.getElementById("ledStatus").innerText = data ? "ON" : "OFF";
+            document.getElementById("ledStatus").style.color = data ? "#28a745" : "#dc3545";
+            document.getElementById("toggleBtn").innerText = data ? "TURN OFF" : "TURN ON";
+        });
+
+        // 2. WRITE: This runs when the user clicks the button
+        document.getElementById("toggleBtn").addEventListener("click", () => {
+            set(ledRef, !currentStatus); // Inverts the current status in Firebase
+        });
+    </script>
+
 </body>
 </html>
